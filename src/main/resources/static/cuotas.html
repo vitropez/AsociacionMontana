@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Listado de Cuotas</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+</head>
+<body>
+ <!-- Navbar superior -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">MontañaCRM</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="paginaInicio.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="socios.html">Socios</a></li>
+          <li class="nav-item"><a class="nav-link" href="eventos.html">Eventos</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">Equipos</a></li>
+          <li class="nav-item"><a class="nav-link" href="cuotas.html">Cuotas</a></li>
+          <li class="nav-item"><a class="nav-link" href="hijo.html">Hijos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="container mt-5">
+    <h1 class="mb-4">Listado de Cuotas</h1>
+
+    <!-- Formulario para crear nueva cuota -->
+    <form id="formCuota" class="form-inline mb-3">
+      <input type="text" id="socioNombre" class="form-control mr-2" placeholder="Nombre del socio" required />
+      <input type="number" id="anio" class="form-control mr-2" placeholder="Año" required />
+      <input type="number" step="0.01" id="importe" class="form-control mr-2" placeholder="Importe" required />
+      <select id="estado" class="form-control mr-2" required>
+        <option value="PENDIENTE">Pendiente</option>
+        <option value="PAGADO">Pagado</option>
+      </select>
+      <input type="date" id="fechaPago" class="form-control mr-2" />
+      <button type="submit" class="btn btn-success">Crear Cuota</button>
+    </form>
+
+    <!-- Tabla de cuotas -->
+    <table class="table table-striped">
+      <thead class="thead-dark">
+        <tr>
+          <th>ID</th>
+          <th>Socio</th>
+          <th>Año</th>
+          <th>Importe</th>
+          <th>Estado</th>
+          <th>Fecha de Pago</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tablaCuotas">
+        <!-- Aquí se insertan las filas dinámicamente -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = "/api/cuotas";
+
+    // 🔹 Listar cuotas
+    async function listarCuotas() {
+      const response = await fetch(API_URL);
+      const cuotas = await response.json();
+
+      const tbody = document.getElementById("tablaCuotas");
+      tbody.innerHTML = "";
+
+      cuotas.forEach(cuota => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${cuota.id}</td>
+          <td>${cuota.socioNombre}</td>
+          <td>${cuota.anio}</td>
+          <td>${cuota.importe}</td>
+          <td>${cuota.estado}</td>
+          <td>${cuota.fechaPago ? cuota.fechaPago : "-"}</td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="editarCuota(${cuota.id})">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="eliminarCuota(${cuota.id})">Borrar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 🔹 Crear cuota
+    document.getElementById("formCuota").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const socioNombre = document.getElementById("socioNombre").value;
+      const anio = document.getElementById("anio").value;
+      const importe = document.getElementById("importe").value;
+      const estado = document.getElementById("estado").value;
+      const fechaPago = document.getElementById("fechaPago").value;
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ socioNombre, anio, importe, estado, fechaPago })
+      });
+
+      listarCuotas();
+      e.target.reset();
+    });
+
+    // 🔹 Editar cuota
+    async function editarCuota(id) {
+      const nuevoSocio = prompt("Nuevo nombre del socio:");
+      const nuevoAnio = prompt("Nuevo año:");
+      const nuevoImporte = prompt("Nuevo importe:");
+      const nuevoEstado = prompt("Nuevo estado (PENDIENTE/PAGADO):");
+      const nuevaFechaPago = prompt("Nueva fecha de pago (YYYY-MM-DD):");
+
+      if (nuevoSocio && nuevoAnio && nuevoImporte && nuevoEstado) {
+        await fetch(`${API_URL}/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            socioNombre: nuevoSocio, 
+            anio: nuevoAnio, 
+            importe: nuevoImporte, 
+            estado: nuevoEstado, 
+            fechaPago: nuevaFechaPago 
+          })
+        });
+        listarCuotas();
+      }
+    }
+
+    // 🔹 Eliminar cuota
+    async function eliminarCuota(id) {
+      if (confirm("¿Seguro que quieres eliminar esta cuota?")) {
+        await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        listarCuotas();
+      }
+    }
+
+    // Inicializar
+    listarCuotas();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>MontañaCRM - Registrar Hijo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body>
+
+  <!-- Navbar superior -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">MontañaCRM</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="paginaInicio.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="socios.html">Socios</a></li>
+          <li class="nav-item"><a class="nav-link" href="eventos.html">Eventos</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">Equipos</a></li>
+          <li class="nav-item"><a class="nav-link" href="cuotas.html">Cuotas</a></li>
+          <li class="nav-item"><a class="nav-link active" href="hijo.html">Hijos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <h2>Nuevo Hijo</h2>
+
+    <!-- FORMULARIO -->
+    <form id="formHijo" class="mb-3">
+      <div class="mb-3">
+        <label for="socioId" class="form-label">ID Socio</label>
+        <input type="number" class="form-control" id="socioId" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre completo</label>
+        <input type="text" class="form-control" id="nombre" maxlength="100" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="fechaNacimiento" class="form-label">Fecha de nacimiento</label>
+        <input type="date" class="form-control" id="fechaNacimiento" required>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="reset" class="btn btn-secondary">Limpiar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+
+    <hr>
+
+    <!-- TABLA -->
+    <h3>Listado de Hijos</h3>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>ID Hijo</th>
+          <th>ID Socio</th>
+          <th>Nombre</th>
+          <th>Fecha Nacimiento</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tablaHijos"></tbody>
+    </table>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    const API_URL = "/api/hijos";
+
+    // ✅ Listar hijos por socio
+    async function listarHijos(socioId) {
+      const response = await fetch(`${API_URL}/socio/${socioId}`);
+      const hijos = await response.json();
+
+      const tbody = document.getElementById("tablaHijos");
+      tbody.innerHTML = "";
+
+      hijos.forEach(hijo => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${hijo.id}</td>
+          <td>${hijo.socioId}</td>
+          <td>${hijo.nombre}</td>
+          <td>${hijo.fechaNacimiento}</td>
+          <td>
+            <button class="btn btn-sm btn-warning" onclick="editarHijo(${hijo.id}, ${hijo.socioId})">Editar</button>
+            <button class="btn btn-sm btn-danger" onclick="eliminarHijo(${hijo.id}, ${hijo.socioId})">Eliminar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ✅ Registrar hijo
+    document.getElementById("formHijo").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const hijo = {
+        socioId: document.getElementById("socioId").value,
+        nombre: document.getElementById("nombre").value,
+        fechaNacimiento: document.getElementById("fechaNacimiento").value
+      };
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(hijo)
+      });
+
+      listarHijos(hijo.socioId);
+      e.target.reset();
+    });
+
+    // ✅ Editar hijo
+    async function editarHijo(id, socioId) {
+      const nuevoNombre = prompt("Nuevo nombre:");
+      const nuevaFecha = prompt("Nueva fecha (YYYY-MM-DD):");
+
+      if (nuevoNombre && nuevaFecha) {
+        await fetch(`${API_URL}/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: id,
+            socioId: socioId,
+            nombre: nuevoNombre,
+            fechaNacimiento: nuevaFecha
+          })
+        });
+        listarHijos(socioId);
+      }
+    }
+
+    // ✅ Eliminar hijo
+    async function eliminarHijo(id, socioId) {
+      if (confirm("¿Seguro que quieres eliminar este hijo?")) {
+        await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        listarHijos(socioId);
+      }
+    }
+
+    // ✅ Inicializar con un socio real (1 o 2 según tu data.sql)
+    listarHijos(1);
+  </script>
+
+</body>
+</html>
+

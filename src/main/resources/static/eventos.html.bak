@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>MontañaCRM - Eventos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+ <!-- Navbar superior -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">MontañaCRM</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="socios.html">Socios</a></li>
+          <li class="nav-item"><a class="nav-link" href="eventos.html">Eventos</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">Equipos</a></li>
+          <li class="nav-item"><a class="nav-link" href="cuotas.html">Cuotas</a></li>
+          <li class="nav-item"><a class="nav-link" href="hijos.html">Hijos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mt-5">
+    <h2 class="mb-4">Gestión de Eventos</h2>
+
+    <!-- Formulario Nuevo Evento -->
+    <div class="card mb-4">
+      <div class="card-header">Nuevo Evento</div>
+      <div class="card-body">
+        <form id="formEvento" class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Nombre del evento</label>
+            <input type="text" id="nombre" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Fecha</label>
+            <input type="date" id="fecha" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Tipo</label>
+            <input type="text" id="tipo" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Público destino</label>
+            <input type="text" id="publicoDestino" class="form-control" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Descripción</label>
+            <textarea id="descripcion" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="col-12 text-end">
+            <button type="reset" class="btn btn-outline-secondary">Limpiar</button>
+            <button type="submit" class="btn btn-primary">Guardar evento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tabla de eventos -->
+    <div class="card">
+      <div class="card-header">Listado de Eventos</div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nombre</th>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Público destino</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaEventos">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center mt-4 p-3 bg-light">
+    <small>&copy; 2025 MontañaCRM</small>
+  </footer>
+
+  <script>
+    const API_URL = "/api/eventos";
+
+    // 🔹 Listar eventos
+    async function listarEventos() {
+      const response = await fetch(API_URL);
+      const eventos = await response.json();
+
+      const tbody = document.getElementById("tablaEventos");
+      tbody.innerHTML = "";
+
+      eventos.forEach(evento => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${evento.nombre}</td>
+          <td>${evento.fecha}</td>
+          <td>${evento.tipo}</td>
+          <td>${evento.publicoDestino}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-secondary" onclick="editarEvento(${evento.id})"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="eliminarEvento(${evento.id})"><i class="bi bi-trash"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 🔹 Crear evento
+    document.getElementById("formEvento").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const evento = {
+        nombre: document.getElementById("nombre").value,
+        fecha: document.getElementById("fecha").value,
+        tipo: document.getElementById("tipo").value,
+        publicoDestino: document.getElementById("publicoDestino").value,
+        descripcion: document.getElementById("descripcion").value
+      };
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(evento)
+      });
+
+      listarEventos();
+      e.target.reset();
+    });
+
+    // 🔹 Editar evento
+    async function editarEvento(id) {
+      const nuevoNombre = prompt("Nuevo nombre del evento:");
+      const nuevaFecha = prompt("Nueva fecha (YYYY-MM-DD):");
+      const nuevoTipo = prompt("Nuevo tipo:");
+      const nuevoPublico = prompt("Nuevo público destino:");
+      const nuevaDescripcion = prompt("Nueva descripción:");
+
+      if (nuevoNombre && nuevaFecha && nuevoTipo && nuevoPublico) {
+        await fetch(`${API_URL}/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nombre: nuevoNombre,
+            fecha: nuevaFecha,
+            tipo: nuevoTipo,
+            publicoDestino: nuevoPublico,
+            descripcion: nuevaDescripcion
+          })
+        });
+        listarEventos();
+      }
+    }
+
+    // 🔹 Eliminar evento
+    async function eliminarEvento(id) {
+      if (confirm("¿Seguro que quieres eliminar este evento?")) {
+        await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        listarEventos();
+      }
+    }
+
+    // Inicializar
+    listarEventos();
+  </script>
+</body>
+</html>

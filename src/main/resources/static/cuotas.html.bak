@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Listado de Cuotas</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+</head>
+<body>
+ <!-- Navbar superior -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">MontañaCRM</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="socios.html">Socios</a></li>
+          <li class="nav-item"><a class="nav-link" href="eventos.html">Eventos</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">Equipos</a></li>
+          <li class="nav-item"><a class="nav-link" href="cuotas.html">Cuotas</a></li>
+          <li class="nav-item"><a class="nav-link" href="hijo.html">Hijos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="container mt-5">
+    <h1 class="mb-4">Listado de Cuotas</h1>
+
+    <!-- Formulario para crear nueva cuota -->
+    <form id="formCuota" class="form-inline mb-3">
+      <input type="text" id="descripcion" class="form-control mr-2" placeholder="Descripción" required />
+      <input type="number" id="monto" class="form-control mr-2" placeholder="Monto" required />
+      <button type="submit" class="btn btn-success">Crear Cuota</button>
+    </form>
+
+    <!-- Tabla de cuotas -->
+    <table class="table table-striped">
+      <thead class="thead-dark">
+        <tr>
+          <th>ID</th>
+          <th>Descripción</th>
+          <th>Monto</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tablaCuotas">
+        <!-- Aquí se insertan las filas dinámicamente -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = "/api/cuotas";
+
+    // 🔹 Listar cuotas
+    async function listarCuotas() {
+      const response = await fetch(API_URL);
+      const cuotas = await response.json();
+
+      const tbody = document.getElementById("tablaCuotas");
+      tbody.innerHTML = "";
+
+      cuotas.forEach(cuota => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${cuota.id}</td>
+          <td>${cuota.descripcion}</td>
+          <td>${cuota.monto}</td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="editarCuota(${cuota.id})">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="eliminarCuota(${cuota.id})">Borrar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 🔹 Crear cuota
+    document.getElementById("formCuota").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const descripcion = document.getElementById("descripcion").value;
+      const monto = document.getElementById("monto").value;
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ descripcion, monto })
+      });
+
+      listarCuotas();
+      e.target.reset();
+    });
+
+    // 🔹 Editar cuota
+    async function editarCuota(id) {
+      const nuevaDescripcion = prompt("Nueva descripción:");
+      const nuevoMonto = prompt("Nuevo monto:");
+
+      if (nuevaDescripcion && nuevoMonto) {
+        await fetch(`${API_URL}/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ descripcion: nuevaDescripcion, monto: nuevoMonto })
+        });
+        listarCuotas();
+      }
+    }
+
+    // 🔹 Eliminar cuota
+    async function eliminarCuota(id) {
+      if (confirm("¿Seguro que quieres eliminar esta cuota?")) {
+        await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        listarCuotas();
+      }
+    }
+
+    // Inicializar
+    listarCuotas();
+  </script>
+</body>
+</html>

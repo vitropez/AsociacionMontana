@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MontañaCRM – Inicio</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Iconos Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+      font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Carrusel de fondo */
+    #bgCarousel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    #bgCarousel .carousel-item img {
+      object-fit: cover;
+      width: 100%;
+      height: 100vh;
+      filter: brightness(0.45);
+    }
+
+    .content-overlay {
+      position: relative;
+      z-index: 1;
+      padding-bottom: 3rem;
+    }
+
+    .navbar {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .card, aside {
+      border-radius: 0.75rem;
+      border: 1px solid #e5e7eb;
+      background-color: rgba(255, 255, 255, 0.92);
+      color: #000;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover, aside:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    footer {
+      background-color: rgba(255, 255, 255, 0.9);
+      color: #333;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 3rem;
+    }
+
+    .weather-icon {
+      width: 80px;
+      height: 80px;
+    }
+
+    .province-item {
+      cursor: pointer;
+    }
+    .province-item:hover {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- CARRUSEL DE FONDO -->
+<div id="bgCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6000">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img class="d-block w-100" src="/img/montanas/naranco.jpg" alt="Naranco de Bulnes">
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" src="/img/montanas/monte-perdido.jpg" alt="Monte Perdido">
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" src="/img/montanas/aneto.jpg" alt="Aneto">
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" src="/img/montanas/teide.jpg" alt="Teide">
+    </div>
+  </div>
+</div>
+
+
+<div class="content-overlay">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/paginaInicio.html">MontañaCRM</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="/paginaInicio.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="/socios.html">Socios</a></li>
+          <li class="nav-item"><a class="nav-link" href="/eventos.html">Eventos</a></li>
+          <li class="nav-item"><a class="nav-link" href="/equipos.html">Equipos</a></li>
+          <li class="nav-item"><a class="nav-link" href="/hijo.html">Hijos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO -->
+  <main class="container mt-5">
+
+    <h1 class="text-center mb-4 fw-bold">Bienvenido a MontañaCRM</h1>
+
+    <div class="row mt-5 g-4">
+
+      <!-- Resumen -->
+      <div class="col-lg-8">
+        <div class="card p-4">
+          <h3 class="fw-bold mb-3">Una experiencia extraordinaria</h3>
+          <p>
+            En las tierras donde el viento talla historias en la roca y las nubes rozan las cumbres,
+            nace <strong>MontañaCRM</strong>.  
+            Un sistema creado para quienes sienten la llamada de la aventura.
+          </p>
+        </div>
+      </div>
+
+      <!-- Reloj -->
+      <div class="col-lg-4">
+        <aside class="p-3">
+          <h4 class="fw-bold mb-3"><i class="bi bi-clock-history"></i> Reloj Mundial</h4>
+
+          <select id="timezoneSelect" class="form-select mb-3">
+            <option value="Europe/Madrid">España</option>
+            <option value="Europe/London">Reino Unido</option>
+            <option value="America/New_York">Nueva York</option>
+            <option value="America/Los_Angeles">Los Ángeles</option>
+            <option value="Asia/Tokyo">Tokio</option>
+            <option value="Australia/Sydney">Sídney</option>
+          </select>
+
+          <h2 id="clock" class="text-center fw-bold"></h2>
+        </aside>
+      </div>
+    </div>
+
+    
+   <!-- WIDGET DEL TIEMPO AEMET -->
+<aside class="p-3 mt-4" style="background: rgba(255,255,255,0.92); border-radius: 0.75rem;">
+  <h4 class="fw-bold mb-3"><i class="bi bi-cloud-sun"></i> Tiempo AEMET (Horaria)</h4>
+
+  <label class="fw-bold">Provincia:</label>
+  <input type="text" id="provinciaInput" class="form-control mb-2" placeholder="Escribe una provincia..." />
+  <ul id="listaProvincias" class="list-group mb-3"></ul>
+
+  <div id="tiempoResultado" class="text-center"></div>
+</aside>
+
+
+
+
+<!-- JS -->
+<script>
+/* ---------------------- RELOJ ---------------------- */
+function actualizarReloj() {
+  const zona = document.getElementById("timezoneSelect").value;
+  const ahora = new Date().toLocaleString("es-ES", { timeZone: zona });
+  document.getElementById("clock").textContent = ahora;
+}
+setInterval(actualizarReloj, 1000);
+actualizarReloj();
+</script>
+<script>
+const provincias = {
+  "Madrid": "28079",
+  "Málaga": "29067",
+  "Granada": "18087",
+  "Asturias": "33044",
+  "Barcelona": "08019",
+  "Valencia": "46250",
+  "Sevilla": "41091",
+  "Zaragoza": "50297",
+  "A Coruña": "15030",
+  "Cantabria": "39075"
+};
+
+document.getElementById("provinciaInput").addEventListener("input", function () {
+  const texto = this.value.toLowerCase();
+  const lista = document.getElementById("listaProvincias");
+  lista.innerHTML = "";
+
+  Object.keys(provincias)
+    .filter(p => p.toLowerCase().includes(texto))
+    .forEach(p => {
+      const li = document.createElement("li");
+      li.className = "list-group-item province-item";
+      li.textContent = p;
+      li.onclick = () => cargarPrediccion(p);
+      lista.appendChild(li);
+    });
+});
+
+async function cargarPrediccion(provincia) {
+  const API_KEY = "TU_API_KEY_AEMET";
+  const id = provincias[provincia];
+
+  const resultado = document.getElementById("tiempoResultado");
+  resultado.innerHTML = "<p>Cargando predicción...</p>";
+
+  try {
+    const resp = await fetch(
+      `https://opendata.aemet.es/opendata/api/prediccion/especifica/municipio/horaria/${id}?api_key=${API_KEY}`
+    );
+    const json = await resp.json();
+
+    const datosResp = await fetch(json.datos);
+    const prediccion = await datosResp.json();
+
+    const horas = prediccion[0].prediccion.dia[0]; // Primer bloque horario
+
+    mostrarHoras(provincia, horas);
+
+  } catch (e) {
+    console.error(e);
+    resultado.innerHTML = "<p>Error obteniendo datos.</p>";
+  }
+}
+
+async function obtenerIcono(codigo) {
+  if (!codigo) return "11";
+
+  const url = `https://www.aemet.es/imagenes_png/estado_cielo/${codigo}.png`;
+  const resp = await fetch(url, { method: "HEAD" });
+
+  if (resp.ok) return codigo;
+
+  if (codigo.endsWith("n")) {
+    const dia = codigo.replace("n", "");
+    const respDia = await fetch(
+      `https://www.aemet.es/imagenes_png/estado_cielo/${dia}.png`,
+      { method: "HEAD" }
+    );
+    if (respDia.ok) return dia;
+  }
+
+  return "11";
+}
+
+async function mostrarHoras(provincia, dia) {
+  const resultado = document.getElementById("tiempoResultado");
+
+  let html = `<h5 class="fw-bold">${provincia}</h5>`;
+
+  for (let i = 0; i < dia.estadoCielo.length; i++) {
+    const hora = dia.estadoCielo[i].periodo;
+    const icono = await obtenerIcono(dia.estadoCielo[i].value);
+    const descripcion = dia.estadoCielo[i].descripcion || "Sin datos";
+
+    const temp = dia.temperatura.find(t => t.periodo === hora)?.value ?? "-";
+    const hum = dia.humedadRelativa.find(h => h.periodo === hora)?.value ?? "-";
+    const lluvia = dia.precipitacion.find(p => p.periodo === hora)?.value ?? "-";
+
+    html += `
+      <div class="p-2 border rounded mb-2 bg-light text-dark">
+        <strong>${hora}:00</strong><br>
+        <img src="https://www.aemet.es/imagenes_png/estado_cielo/${icono}.png" width="60">
+        <div>${descripcion}</div>
+        <div>Temp: ${temp}°C</div>
+        <div>Humedad: ${hum}%</div>
+        <div>Lluvia: ${lluvia}%</div>
+      </div>
+    `;
+  }
+
+  resultado.innerHTML = html;
+}
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - MontañaCRM</title>
+    <link rel="icon" href="data:,">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+        }
+        .register-card {
+            max-width: 480px;
+            margin: 60px auto;
+            padding: 2rem;
+            border-radius: 1rem;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-card">
+        <div class="text-center mb-4">
+            <i class="bi bi-person-plus fs-1 text-primary"></i>
+            <h3 class="mt-2">Crear cuenta</h3>
+            <p class="text-muted">Regístrate para acceder a MontañaCRM</p>
+        </div>
+
+        <div id="mensaje"></div>
+
+        <form id="registroForm">
+            <div class="mb-3">
+                <label class="form-label">Nombre completo</label>
+                <input type="text" class="form-control" id="nombre" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="email" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="password" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Rol</label>
+                <select class="form-select" id="rol" required>
+                    <option value="USUARIO">Usuario</option>
+                    <option value="SOCIO">Socio</option>
+                    <option value="ADMIN">Administrador</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mt-3">
+                <i class="bi bi-check-circle"></i> Registrarse
+            </button>
+
+            <div class="text-center mt-3">
+                <a href="/login.html">¿Ya tienes cuenta? Inicia sesión</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("registroForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const data = {
+                nombre: document.getElementById("nombre").value,
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value,
+                rol: document.getElementById("rol").value
+            };
+
+            const response = await fetch("/api/usuarios/registro", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const mensajeDiv = document.getElementById("mensaje");
+
+            if (response.ok) {
+                mensajeDiv.innerHTML = "<div class='alert alert-success'>Registro exitoso. Serás redirigido al login en 3 segundos...</div>";
+                document.getElementById("registroForm").reset();
+
+                // 🔥 Redirección automática al login
+                setTimeout(() => {
+                    window.location.href = "/login.html";
+                }, 3000);
+
+            } else {
+                mensajeDiv.innerHTML = "<div class='alert alert-danger'>Error al registrar usuario.</div>";
+            }
+        });
+    </script>
+
+</body>
+</html>

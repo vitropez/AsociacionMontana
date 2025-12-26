@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MontañaCRM - Socios</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Iconos Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f9fafb;
+      font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    }
+    .navbar {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .card {
+      border-radius: 0.5rem;
+      border: 1px solid #e5e7eb;
+      background-color: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-header {
+      background-color: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      font-weight: 600;
+    }
+    .badge-status.active {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .badge-status.inactive {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    footer {
+      background-color: #f3f4f6;
+      color: #555;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar superior -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">MontañaCRM</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="paginaInicio.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="socios.html">Socios</a></li>
+          <li class="nav-item"><a class="nav-link" href="eventos.html">Eventos</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">Equipos</a></li>
+          <li class="nav-item"><a class="nav-link" href="cuotas.html">Cuotas</a></li>
+          <li class="nav-item"><a class="nav-link" href="hijo.html">Hijos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Contenido principal -->
+  <main class="container mt-5">
+    <h2 class="mb-4">Gestión de Socios</h2>
+
+    <!-- Formulario Nuevo Socio -->
+    <div class="card mb-4">
+      <div class="card-header">Nuevo Socio</div>
+      <div class="card-body">
+        <form id="formSocio" class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-control" id="nombre" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">DNI</label>
+            <input type="text" class="form-control" id="dni" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" class="form-control" id="telefono">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Fecha de nacimiento</label>
+            <input type="date" class="form-control" id="fechaNacimiento">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Rol</label>
+            <select class="form-select" id="rol">
+              <option>Miembro</option>
+              <option>Directiva</option>
+              <option>Voluntariado</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Estado</label>
+            <select class="form-select" id="estado">
+              <option>Activo</option>
+              <option>Inactivo</option>
+            </select>
+          </div>
+          <div class="col-12 text-end">
+            <button type="reset" class="btn btn-outline-secondary">Limpiar</button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tabla de socios -->
+    <div class="card">
+      <div class="card-header">Listado de Socios</div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nombre</th>
+              <th>DNI</th>
+              <th>Email</th>
+              <th>Teléfono</th>
+              <th>Fecha Nacimiento</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaSocios">
+            <!-- Se llenará dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <small>&copy; 2025 MontañaCRM</small>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Script de integración -->
+  <script>
+  const API_URL = "/api/socios";
+
+  async function cargarSocios() {
+    const res = await fetch(API_URL);
+    const socios = await res.json();
+
+    const tbody = document.getElementById("tablaSocios");
+    tbody.innerHTML = "";
+
+    socios.forEach(s => {
+      const fila = `
+        <tr>
+          <td>${s.usuario?.nombre ?? "—"}</td>
+          <td>${s.usuarioId}</td>
+          <td>${s.usuario?.email ?? "—"}</td>
+          <td>—</td>
+          <td>—</td>
+          <td>${s.usuario?.rol ?? "VISITANTE"}</td>
+          <td>
+            <span class="badge badge-status ${s.usuario?.rol === "SOCIO" ? "active" : "inactive"}">
+              ${s.usuario?.rol === "SOCIO" ? "Activo" : "Inactivo"}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>`;
+      tbody.innerHTML += fila;
+    });
+  }
+
+  
+
+
+
+ document.getElementById("formSocio").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const socio = {
+    usuarioId: null, 
+    fechaAlta: new Date().toISOString().split("T")[0],
+    cuotaPagada: 50
+  };
+
+  const res = await fetch("/api/socios", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(socio)
+  });
+
+  if (res.ok) {
+    alert("Socio guardado correctamente");
+    cargarSocios();
+    document.getElementById("formSocio").reset();
+  } else {
+    alert("Error al guardar socio");
+  }
+});
+
+  </script>
+</body>
+</html>
+
